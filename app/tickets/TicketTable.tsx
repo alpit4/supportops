@@ -2,9 +2,11 @@
 
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { TicketTableProps } from "./tickets.type";
-import { StatusPriority, severity } from "./tickets.const";
+import type { TicketStatus, TicketPriority, TicketTableProps } from "./tickets.type";
+import {statusDisplay, priorityDisplay} from "./tickets.const";
 import { useState } from "react";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem } from "@/components/ui/select";
+import type { Ticket } from "./tickets.type";
 
 const TicketTable = ({ tickets }: TicketTableProps) => {
 
@@ -24,6 +26,8 @@ const TicketTable = ({ tickets }: TicketTableProps) => {
         return fields.some(field => field.toLowerCase().includes(normalizedQuery));
     });
 
+    const statusOptions = Object.keys(statusDisplay) as Ticket["status"][];
+
     return (
         <>
         <div className="mb-4">
@@ -37,6 +41,20 @@ const TicketTable = ({ tickets }: TicketTableProps) => {
             onChange={(e) => setQuery(e.target.value)}
             className="mb-4 p-2 border rounded-md w-full"
         />
+        <Select>
+            <SelectTrigger className="w-full">
+                <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectGroup>
+                    {statusOptions.map((status) => (
+                        <SelectItem key={status} value={status}>
+                            {statusDisplay[status].label}
+                        </SelectItem>
+                    ))}
+                </SelectGroup>
+            </SelectContent>
+        </Select>
         </div>
         <div className="w-full table-auto border-2 rounded-md">
         <Table>
@@ -70,8 +88,8 @@ const TicketTable = ({ tickets }: TicketTableProps) => {
                             <TableCell>{ticket.id}</TableCell>
                             <TableCell>{ticket.subject}</TableCell>
                             <TableCell>{ticket.customer}</TableCell>
-                            <TableCell><Badge className={StatusPriority[ticket.status]}>{ticket.status}</Badge></TableCell>
-                            <TableCell><Badge className={severity[ticket.priority]}>{ticket.priority}</Badge></TableCell>
+                            <TableCell><Badge className={statusDisplay[ticket.status].badgeClassName}>{ticket.status}</Badge></TableCell>
+                            <TableCell><Badge className={priorityDisplay[ticket.priority].badgeClassName}>{ticket.priority}</Badge></TableCell>
                             <TableCell>{ticket.assignee ?? "Unassigned"}</TableCell>
                         </TableRow>
                     ))

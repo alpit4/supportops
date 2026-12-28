@@ -1,5 +1,5 @@
 import TicketTable from "./TicketTable";
-import ticketsData from "./tickets.const";
+import {ticketsData} from "./tickets.const";
 
 const TicketsPage = () => {
     return (
